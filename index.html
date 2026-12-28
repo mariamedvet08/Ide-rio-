@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ideário | Meu cantinho de ideias</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: #fff9fc;
+  color: #57465b;
+}
+
+header {
+  padding: 25px 7%;
+  background: #f8e4ef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #a65e87;
+}
+
+header span { font-size: 13px; }
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+h1 { color: #a65e87; }
+
+.subtitle { color: #987e96; }
+
+.notebooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.notebook {
+  min-height: 180px;
+  padding: 22px;
+  border-radius: 17px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px #00000010;
+  transition: transform .2s;
+}
+
+.notebook:hover { transform: translateY(-5px); }
+
+.notebook h2 { font-size: 20px; }
+
+.pink { background: #f9dce9; }
+.lilac { background: #e8dfff; }
+.green { background: #ddf1e3; }
+.yellow { background: #fff0c9; }
+.blue { background: #dceefa; }
+
+button {
+  border: none;
+  background: #b8799c;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover { opacity: .85; }
+
+.page {
+  display: none;
+  margin-top: 30px;
+  padding: 25px;
+  border-radius: 15px;
+  background-color: white;
+  background-image: radial-gradient(#d8c7d8 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: 0 4px 15px #00000010;
+}
+
+.page textarea {
+  width: 100%;
+  min-height: 300px;
+  margin-top: 15px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  font: 17px/30px 'Trebuchet MS', sans-serif;
+  color: #57465b;
+}
+
+#editorTitle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  color: #a65e87;
+  outline: none;
+}
+
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #b18ba7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♡ Ideário</div>
+  <span>Um lugar para florescer ideias ✿</span>
+</header>
+
+<main>
+  <h1>Bem-vinda ao seu mundo de ideias! 🌷</h1>
+  <p class="subtitle">Seus pensamentos merecem um lugar especial.</p>
+
+  <button onclick="addNotebook()">+ Criar novo caderno</button>
+
+  <section class="notebooks" id="notebooks">
+
+    <div class="notebook pink" onclick="openNotebook('Minhas ideias')">
+      <h2>♡ Minhas ideias</h2>
+      <p>Pensamentos e descobertas...</p>
+      <span>🌸</span>
+    </div>
+
+    <div class="notebook lilac" onclick="openNotebook('Meus projetos')">
+      <h2>✧ Meus projetos</h2>
+      <p>Sonhos que vão virar realidade.</p>
+      <span>🦋</span>
+    </div>
+
+    <div class="notebook green" onclick="openNotebook('Meu diário')">
+      <h2>❀ Meu diário</h2>
+      <p>Um pouquinho de mim.</p>
+      <span>🍃</span>
+    </div>
+
+    <div class="notebook yellow" onclick="openNotebook('Inspirações')">
+      <h2>☆ Inspirações</h2>
+      <p>Ideias para guardar.</p>
+      <span>🌼</span>
+    </div>
+
+  </section>
+
+  <section class="page" id="page">
+    <button onclick="closeNotebook()">← Voltar aos cadernos</button>
+    <h2 id="notebookTitle"></h2>
+    <input id="editorTitle" placeholder="Título da página...">
+    <textarea id="notes" placeholder="Escreva suas ideias aqui... ✨"></textarea>
+    <br><br>
+    <button onclick="saveNote()">♡ Salvar anotação</button>
+    <p id="status"></p>
+  </section>
+</main>
+
+<footer>Feito com carinho ♡ Ideário</footer>
+
+<script>
+let currentNotebook = "";
+
+function addNotebook() {
+  const name = prompt("Qual será o nome do seu novo caderno?");
+  if (!name || !name.trim()) return;
+
+  const colors = ["pink", "lilac", "green", "yellow", "blue"];
+  const card = document.createElement("div");
+  card.className = "notebook " + colors[Math.floor(Math.random()*colors.length)];
+
+  const title = document.createElement("h2");
+  title.textContent = "♡ " + name;
+
+  const description = document.createElement("p");
+  description.textContent = "Seu novo cantinho de ideias.";
+
+  card.append(title, description);
+  card.onclick = () => openNotebook(name);
+
+  document.getElementById("notebooks").appendChild(card);
+}
+
+function openNotebook(name) {
+  currentNotebook = name;
+  document.getElementById("notebooks").style.display = "none";
+  document.getElementById("page").style.display = "block";
+  document.getElementById("notebookTitle").textContent = "♡ " + name;
+
+  const saved = JSON.parse(localStorage.getItem("ideario_" + name) || "{}");
+  document.getElementById("editorTitle").value = saved.title || "";
+  document.getElementById("notes").value = saved.notes || "";
+}
+
+function saveNote() {
+  const data = {
+    title: document.getElementById("editorTitle").value,
+    notes: document.getElementById("notes").value
+  };
+
+  localStorage.setItem("ideario_" + currentNotebook, JSON.stringify(data));
+  document.getElementById("status").textContent = "♡ Anotação salva neste navegador!";
+}
+
+function closeNotebook() {
+  document.getElementById("page").style.display = "none";
+  document.getElementById("notebooks").style.display = "grid";
+}
+</script>
+
+</body>
+</html>
